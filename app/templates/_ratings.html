@@ -1,0 +1,13 @@
+{% set labels = {
+  'time_cost_saving': ('Time or cost saved', 'value'),
+  'safety_impact': ('Safety impact', 'value'),
+  'sites_affected': ('How many sites it reaches', 'value'),
+  'data_readiness_gap': ('Data readiness gap (5 = no usable data yet)', 'effort'),
+  'integration_difficulty': ('Integration difficulty', 'effort'),
+  'risk': ('Risk (operational, compliance, change)', 'effort')} %}
+<div class="grid">
+{% for f in rating_fields %}
+  <div><label>{{ labels[f][0] }} <span class="pill">{{ labels[f][1] }}</span></label>
+  <select name="{{ f }}">{% for v in range(1, 6) %}<option value="{{ v }}" {{ 'selected' if (values.get(f)|string) == (v|string) }}>{{ v }}</option>{% endfor %}</select></div>
+{% endfor %}
+</div>

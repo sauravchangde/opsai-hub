@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card" style="max-width:420px;margin:40px auto">
+  <h1>OpsAI Hub</h1>
+  <p class="muted">This demo is password-protected. Ask Saurav Changde for access.</p>
+  <form method="post">
+    <label>Password</label><input type="password" name="password" autofocus autocomplete="current-password">
+    <p><button>Sign in</button></p>
+  </form>
+</div>
+{% endblock %}

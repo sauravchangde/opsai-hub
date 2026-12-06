@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Inspection report → repair order (proof of concept)</h1>
+<p><a href="{{ url_for('poc.new_report') }}"><button>New inspection report</button></a></p>
+<div class="card">
+  <b>AI draft vs. supervisor's approved version</b> <span class="muted">({{ reviewed }} approved report{{ 's' if reviewed != 1 }})</span>
+  <div class="row" style="margin-top:8px">
+    <span class="pill">AI findings: {{ totals.ai_findings }}</span>
+    <span class="pill">kept as is: {{ totals.kept_as_is }}</span>
+    <span class="pill">edited: {{ totals.edited }}</span>
+    <span class="pill">removed: {{ totals.removed }}</span>
+    <span class="pill">added by supervisor: {{ totals.added }}</span>
+  </div>
+  <p class="muted">This is how you'd judge whether the PoC is worth a pilot: how often supervisors accept the draft unchanged.</p>
+</div>
+<table><tr><th>#</th><th>Site</th><th>Asset</th><th>Status</th><th>Model</th><th>Warnings</th><th>Created (UTC)</th></tr>
+{% for r in reports %}<tr><td><a href="{{ url_for('poc.review', rep_id=r.id) }}">{{ r.id }}</a></td><td>{{ r.site }}</td><td>{{ r.asset }}</td>
+<td><span class="pill">{{ r.status }}</span></td><td>{{ r.llm_provider }}</td><td>{{ r.warnings|length }}</td><td>{{ r.created_at.strftime('%Y-%m-%d %H:%M') }}</td></tr>
+{% else %}<tr><td colspan="7" class="muted">No reports yet.</td></tr>{% endfor %}
+</table>
+{% endblock %}

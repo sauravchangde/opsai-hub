@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Submit an AI idea</h1>
+{% if errors %}<div class="err">{% for e in errors %}{{ e }}<br>{% endfor %}</div>{% endif %}
+<form method="post" class="card">
+  <div class="grid2">
+    <div><label>Title</label><input name="title" value="{{ form.get('title','') }}"></div>
+    <div><label>Business unit</label><input name="business_unit" value="{{ form.get('business_unit','') }}" placeholder="e.g. Industry Germany, Marine & Offshore"></div>
+  </div>
+  <label>What problem does it solve?</label><textarea name="problem">{{ form.get('problem','') }}</textarea>
+  <div class="grid2">
+    <div><label>Process it touches</label><input name="process" value="{{ form.get('process','') }}" placeholder="e.g. site inspection, quoting, scaffold planning"></div>
+    <div><label>What data exists today?</label><input name="data_available" value="{{ form.get('data_available','') }}"></div>
+    <div><label>Proposed owner</label><input name="owner" value="{{ form.get('owner','') }}"></div>
+    <div><label>Submitted by</label><input name="submitted_by" value="{{ form.get('submitted_by','') }}"></div>
+  </div>
+  <h2>Rate it (1 = low, 5 = high)</h2>
+  {% with values = form %}{% include "_ratings.html" %}{% endwith %}
+  <p><button>Submit and score</button></p>
+</form>
+{% endblock %}

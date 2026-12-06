@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>AI steering committee view</h1>
+<div class="card row">{% for s in statuses %}<span class="pill">{{ s.replace('_',' ') }}: {{ counts.get(s, 0) }}</span>{% endfor %}</div>
+<h2>Top 5 active use cases</h2>
+<table><tr><th>Use case</th><th>Business unit</th><th>Stage</th><th>Owner</th><th class="num">Priority</th></tr>
+{% for u in top %}<tr><td><a href="{{ url_for('portfolio.detail', uc_id=u.id) }}">{{ u.title }}</a></td><td>{{ u.business_unit }}</td><td>{{ u.status.replace('_',' ') }}</td><td>{{ u.owner or 'not set' }}</td><td class="num">{{ u.priority_score }}</td></tr>{% endfor %}
+</table>
+<h2>By quadrant</h2>
+<div class="grid2">{% for q, items in by_quadrant.items() %}
+  <div class="card"><b>{{ q }}</b> <span class="muted">({{ items|length }})</span>
+  <ul>{% for u in items %}<li>{{ u.title }} <span class="muted">— {{ u.priority_score }}</span></li>{% endfor %}</ul></div>
+{% endfor %}</div>
+<h2>Decisions to make (ideas, PoCs and pilots by priority)</h2>
+<ol>{% for u in decisions %}<li>{{ u.title }} — {{ u.status.replace('_',' ') }} → next: {{ {'idea':'start a proof of concept','proof_of_concept':'go to pilot','pilot':'roll out'}[u.status] }}?</li>{% endfor %}</ol>
+<p class="muted">Weights in use —
+value: {% for k, v in weights.value.items() %}{{ k.replace('_',' ') }} {{ v }}{{ ', ' if not loop.last }}{% endfor %} ·
+effort: {% for k, v in weights.effort.items() %}{{ k.replace('_',' ') }} {{ v }}{{ ', ' if not loop.last }}{% endfor %} ·
+priority = {{ weights.priority.value_weight }} × value + {{ weights.priority.ease_weight }} × (100 − effort).
+Change them in config/weights.json.</p>
+{% endblock %}

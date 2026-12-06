@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>New inspection report</h1>
+<p class="muted">Model: <b>{{ provider }}</b>{% if provider == 'offline' %} (rule-based stand-in; set LLM_PROVIDER=azure to use Azure OpenAI){% endif %}. The result is a draft for a supervisor; nothing is sent.
+{% if usage %}<br>Model calls today: <b>{{ usage.used }} of {{ usage.limit }}</b> (resets at midnight UTC).{% endif %}</p>
+{% if error %}<div class="err">{{ error }}</div>{% endif %}
+<form method="post" class="card">
+  <div class="grid">
+    <div><label>Site</label><input name="site" value="{{ form.get('site','') }}"></div>
+    <div><label>Asset</label><input name="asset" value="{{ form.get('asset','') }}"></div>
+    <div><label>Inspector</label><input name="inspector" value="{{ form.get('inspector','') }}"></div>
+  </div>
+  <label>Load a sample report</label>
+  <select id="sample"><option value="">— choose a sample —</option>{% for name in samples %}<option value="{{ name }}">{{ name.replace('_',' ') }}</option>{% endfor %}</select>
+  <label>Report text</label><textarea name="report_text" id="report_text" style="min-height:220px">{{ form.get('report_text','') }}</textarea>
+  <p><button>Extract findings and draft repair order</button></p>
+</form>
+<script>
+const SAMPLES = {{ samples|tojson }};
+document.getElementById('sample').addEventListener('change', e => {
+  if (SAMPLES[e.target.value]) document.getElementById('report_text').value = SAMPLES[e.target.value];
+});
+</script>
+{% endblock %}

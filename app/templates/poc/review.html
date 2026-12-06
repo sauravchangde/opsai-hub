@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Report #{{ rep.id }} — {{ rep.site }} / {{ rep.asset }}</h1>
+<p class="muted">Inspector: {{ rep.inspector or '—' }} · model: {{ rep.llm_provider }} · status: <span class="pill">{{ rep.status }}</span>
+{% if rep.reviewer %} · reviewed by {{ rep.reviewer }}{% endif %}</p>
+{% for w in rep.warnings %}<div class="warn">{{ w }}</div>{% endfor %}
+<div class="grid2">
+  <div class="card"><h2>Inspector's report</h2><p style="white-space:pre-wrap">{{ rep.report_text }}</p></div>
+  <div class="card"><h2>AI summary</h2><p>{{ rep.ai_draft.summary }}</p>
+    <p class="muted">Draft priority: <b>{{ rep.ai_draft.repair_order.priority }}</b>{% if rep.ai_draft.attempts == 2 %} · needed one retry to get valid output{% endif %}</p></div>
+</div>
+
+{% if rep.status == 'draft' %}
+<form method="post" action="{{ url_for('poc.decide', rep_id=rep.id) }}" class="card">
+  <h2>Review the findings</h2>
+  <p class="muted">Edit anything that's wrong, tick "remove" for findings that aren't real, and use the last row to add one the model missed. The repair order is rebuilt from what you approve.</p>
+  {% set rows = rep.ai_draft.findings + [{}] %}
+  <input type="hidden" name="rows" value="{{ rows|length }}">
+  <table>
+    <tr><th>Component</th><th>Location</th><th>Damage</th><th>Severity</th><th>Evidence (from the report)</th><th>Remove</th></tr>
+    {% for f in rows %}{% set i = loop.index0 %}
+    <tr>
+      <td><input name="component_{{ i }}" value="{{ f.get('component','') }}"></td>
+      <td><input name="location_{{ i }}" value="{{ f.get('location','') }}"></td>
+      <td><select name="damage_type_{{ i }}"><option value=""></option>{% for d in damage_types %}<option {{ 'selected' if f.get('damage_type') == d }}>{{ d }}</option>{% endfor %}</select></td>
+      <td><select name="severity_{{ i }}"><option value=""></option>{% for s in severities %}<option {{ 'selected' if f.get('severity') == s }}>{{ s }}</option>{% endfor %}</select></td>
+      <td><textarea name="evidence_{{ i }}" style="min-height:60px">{{ f.get('evidence','') }}</textarea>
+        {% if f and not f.get('grounded', True) %}<div class="bad">not found in the report</div>{% endif %}</td>
+      <td>{% if f %}<input type="checkbox" name="remove_{{ i }}" style="width:auto">{% else %}<span class="muted">new</span>{% endif %}</td>
+    </tr>{% endfor %}
+  </table>
+  <div class="grid2"><div><label>Your name</label><input name="reviewer"></div><div><label>Note (required to reject)</label><input name="note"></div></div>
+  <p class="row"><button name="decision" value="approve">Approve repair order</button><button class="secondary" name="decision" value="reject">Reject</button></p>
+</form>
+<h2>Draft repair order</h2>
+{% set order = rep.ai_draft.repair_order %}
+{% else %}
+{% set order = (rep.approved or rep.ai_draft).repair_order %}
+<h2>{{ 'Approved' if rep.status == 'approved' else 'Rejected draft' }} repair order</h2>
+{% if diff %}<p class="muted">Compared with the AI draft: {{ diff.kept_as_is }} kept, {{ diff.edited }} edited, {{ diff.removed }} removed, {{ diff.added }} added.</p>{% endif %}
+{% if rep.review_note %}<p>Note: {{ rep.review_note }}</p>{% endif %}
+{% endif %}
+<div class="card"><p>Site: <b>{{ order.site }}</b> · Asset: <b>{{ order.asset }}</b> · Priority: <b>{{ order.priority }}</b></p>
+<table><tr><th>#</th><th>Where</th><th>Action</th><th>Severity</th></tr>
+{% for a in order.actions %}<tr><td>{{ a.finding }}</td><td>{{ a.where }}</td><td>{{ a.action }}</td><td>{{ a.severity }}</td></tr>
+{% else %}<tr><td colspan="4" class="muted">No actions.</td></tr>{% endfor %}</table></div>
+{% endblock %}

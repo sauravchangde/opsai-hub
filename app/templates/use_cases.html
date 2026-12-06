@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>AI use cases, ranked by priority</h1>
+<form class="row card" method="get">
+  <select name="status"><option value="">All statuses</option>
+    {% for s in statuses %}<option value="{{ s }}" {{ 'selected' if s == status }}>{{ s.replace('_',' ') }}</option>{% endfor %}
+  </select>
+  <select name="business_unit"><option value="">All business units</option>
+    {% for u in units %}<option {{ 'selected' if u == business_unit }}>{{ u }}</option>{% endfor %}
+  </select>
+  <button class="secondary">Filter</button>
+</form>
+<table>
+  <tr><th>#</th><th>Use case</th><th>Business unit</th><th>Status</th><th>Quadrant</th><th class="num">Value</th><th class="num">Effort</th><th class="num">Priority</th></tr>
+  {% for u in items %}
+  <tr>
+    <td>{{ loop.index }}</td>
+    <td><a href="{{ url_for('portfolio.detail', uc_id=u.id) }}">{{ u.title }}</a><div class="muted">{{ u.process }}</div></td>
+    <td>{{ u.business_unit }}</td><td><span class="pill">{{ u.status.replace('_',' ') }}</span></td>
+    <td>{{ u.quadrant }}</td><td class="num">{{ u.value_score }}</td><td class="num">{{ u.effort_score }}</td><td class="num"><b>{{ u.priority_score }}</b></td>
+  </tr>
+  {% else %}<tr><td colspan="8" class="muted">No use cases yet. <a href="{{ url_for('portfolio.new_use_case') }}">Submit the first one.</a></td></tr>{% endfor %}
+</table>
+{% endblock %}

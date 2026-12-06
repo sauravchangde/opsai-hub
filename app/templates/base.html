@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}OpsAI Hub{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header>
+  <b>OpsAI Hub</b>
+  <a href="{{ url_for('portfolio.list_use_cases') }}">Use cases</a>
+  <a href="{{ url_for('portfolio.new_use_case') }}">Submit an idea</a>
+  <a href="{{ url_for('portfolio.steering') }}">Steering view</a>
+  <a href="{{ url_for('poc.list_reports') }}">Inspection PoC</a>
+  {% if config.DEMO_PASSWORD and session.get('demo_ok') %}<a href="{{ url_for('auth.logout') }}" style="margin-left:auto">Sign out</a>{% endif %}
+</header>
+<main>
+  {% for m in get_flashed_messages() %}<div class="flash">{{ m }}</div>{% endfor %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

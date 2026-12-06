@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ uc.title }}</h1>
+<p class="muted">{{ uc.business_unit }} · {{ uc.process }} · owner: {{ uc.owner or 'not set' }} · status: <span class="pill">{{ uc.status.replace('_',' ') }}</span></p>
+<div class="grid2">
+  <div class="card"><h2>Problem</h2><p>{{ uc.problem }}</p><h2>Data available</h2><p>{{ uc.data_available or '—' }}</p></div>
+  <div class="card"><h2>Why it ranks here</h2>
+    <p>Value <b>{{ uc.value_score }}</b> · Effort <b>{{ uc.effort_score }}</b> · Priority <b>{{ uc.priority_score }}</b> · {{ uc.quadrant }}</p>
+    <table><tr><th>Criterion</th><th>Group</th><th class="num">Rating</th><th class="num">Weight</th><th class="num">Points</th></tr>
+    {% for r in breakdown %}<tr><td>{{ r.criterion.replace('_',' ') }}</td><td>{{ r.group }}</td><td class="num">{{ r.rating }}</td><td class="num">{{ r.weight }}</td><td class="num">{{ r.contribution }}</td></tr>{% endfor %}
+    </table></div>
+</div>
+<div class="grid2">
+  <form method="post" action="{{ url_for('portfolio.status', uc_id=uc.id) }}" class="card">
+    <h2>Move to next stage</h2>
+    {% if next_statuses %}
+    <select name="status">{% for s in next_statuses %}<option value="{{ s }}">{{ s.replace('_',' ') }}</option>{% endfor %}</select>
+    <label>Your name</label><input name="actor"><label>Note (required for on hold / rejected)</label><input name="note">
+    <p><button>Move</button></p>
+    {% else %}<p class="muted">Rolled out. No further stages.</p>{% endif %}
+  </form>
+  <form method="post" action="{{ url_for('portfolio.rescore', uc_id=uc.id) }}" class="card">
+    <h2>Rescore</h2>
+    {% with values = uc.ratings() %}{% include "_ratings.html" %}{% endwith %}
+    <label>Your name</label><input name="actor"><label>Why the change?</label><input name="note">
+    <p><button class="secondary">Rescore</button></p>
+  </form>
+</div>
+<h2>History</h2>
+<table><tr><th>When (UTC)</th><th>What</th><th>From</th><th>To</th><th>Who</th><th>Note</th></tr>
+{% for e in uc.history|reverse %}<tr><td>{{ e.created_at.strftime('%Y-%m-%d %H:%M') }}</td><td>{{ e.kind }}</td><td>{{ e.from_value.replace('_',' ') }}</td><td>{{ e.to_value.replace('_',' ') }}</td><td>{{ e.actor }}</td><td>{{ e.note }}</td></tr>{% endfor %}
+</table>
+{% endblock %}

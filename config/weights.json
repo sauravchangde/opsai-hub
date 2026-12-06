@@ -1,0 +1,17 @@
+{
+  "value": {
+    "time_cost_saving": 0.45,
+    "safety_impact": 0.35,
+    "sites_affected": 0.20
+  },
+  "effort": {
+    "data_readiness_gap": 0.40,
+    "integration_difficulty": 0.35,
+    "risk": 0.25
+  },
+  "priority": {
+    "value_weight": 0.6,
+    "ease_weight": 0.4
+  },
+  "quadrant_threshold": 50
+}
